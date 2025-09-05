@@ -13,6 +13,7 @@ for camera_url, camera_location, min_frame_hash_diff in config.camera_url_and_lo
         'images',
     )
     os.makedirs(image_save_directory, exist_ok = True)
+    os.makedirs(os.path.join(config.project_root_directory_path, 'logs'), exist_ok = True)
     hikvision_ds_2de3q140my_t_glse_4mm_camera = HikvisionDS2DE3Q140MYTGLSE4mmNetworkCamera(
         rtsp_url = camera_url,
         location = camera_location,

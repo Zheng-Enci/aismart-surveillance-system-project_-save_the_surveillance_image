@@ -1,5 +1,6 @@
 import datetime
 import os
+import time
 
 import cv2
 import imagehash
@@ -17,6 +18,7 @@ class HikvisionDS2DE3Q140MYTGLSE4mmNetworkCamera:
             min_frame_hash_diff: int,
     ) -> None:
          self.location = location
+         self.rtsp_url = rtsp_url
          self.cap = cv2.VideoCapture(rtsp_url)
          self.log_file_path = log_file_path
          self.save_directory = save_directory
@@ -37,50 +39,54 @@ class HikvisionDS2DE3Q140MYTGLSE4mmNetworkCamera:
 
 
     def strat_saving(self):
-        if self.cap.isOpened():
-            ret, frame = self.cap.read()
-            if not ret:
-                with open(self.log_file_path, 'a') as f:
-                    f.write(
-                        f"{datetime.datetime.now()} Failed to read frame from camera {self.location}\n"
+        while True:
+            if self.cap.isOpened():
+                ret, frame = self.cap.read()
+                if not ret:
+                    with open(self.log_file_path, 'a') as f:
+                        f.write(
+                            f"{datetime.datetime.now()} Failed to read frame from camera {self.location}\n"
+                        )
+                    time.sleep(1)
+                    continue
+                self.previous_frame_hash_object = self.get_hash_object_of_frame(frame)
+            else:
+                self.cap = cv2.VideoCapture(self.rtsp_url)
+
+            while self.cap.isOpened():
+                ret, frame = self.cap.read()
+                if not ret:
+                    with open(self.log_file_path, 'a') as f:
+                        f.write(
+                            f"{datetime.datetime.now()} Failed to read frame from camera {self.location}\n"
+                        )
+                    break
+
+                if datetime.datetime.now().second == self.previous_frame_save_second:
+                    continue
+                self.previous_frame_save_second = datetime.datetime.now().second
+
+                current_frame_hash_object = self.get_hash_object_of_frame(frame)
+
+                if current_frame_hash_object - self.previous_frame_hash_object > self.min_frame_hash_diff:
+                    self.previous_frame_hash_object = current_frame_hash_object
+
+                    year, month, day = datetime.datetime.now().year, datetime.datetime.now().month, datetime.datetime.now().day
+                    hour, minute, second = datetime.datetime.now().hour, datetime.datetime.now().minute, datetime.datetime.now().second
+                    current_frame_save_root = os.path.join(
+                        self.save_directory,
+                        self.location,
+                        str(year), str(month), str(day),
+                        str(hour), str(minute),
                     )
-                return
-            self.previous_frame_hash_object = self.get_hash_object_of_frame(frame)
-
-        while self.cap.isOpened():
-            ret, frame = self.cap.read()
-            if not ret:
-                with open(self.log_file_path, 'a') as f:
-                    f.write(
-                        f"{datetime.datetime.now()} Failed to read frame from camera {self.location}\n"
+                    os.makedirs(current_frame_save_root, exist_ok = True)
+                    current_frame_save_path = os.path.join(
+                        current_frame_save_root,
+                        str(second) + '.jpg'
                     )
-                break
+                    cv2.imwrite(current_frame_save_path, frame)
 
-            if datetime.datetime.now().second == self.previous_frame_save_second:
-                continue
-            self.previous_frame_save_second = datetime.datetime.now().second
-
-            current_frame_hash_object = self.get_hash_object_of_frame(frame)
-
-            if current_frame_hash_object - self.previous_frame_hash_object > self.min_frame_hash_diff:
-                self.previous_frame_hash_object = current_frame_hash_object
-
-                year, month, day = datetime.datetime.now().year, datetime.datetime.now().month, datetime.datetime.now().day
-                hour, minute, second = datetime.datetime.now().hour, datetime.datetime.now().minute, datetime.datetime.now().second
-                current_frame_save_root = os.path.join(
-                    self.save_directory,
-                    self.location,
-                    str(year), str(month), str(day),
-                    str(hour), str(minute),
-                )
-                os.makedirs(current_frame_save_root, exist_ok = True)
-                current_frame_save_path = os.path.join(
-                    current_frame_save_root,
-                    str(second) + '.jpg'
-                )
-                cv2.imwrite(current_frame_save_path, frame)
-
-        self.cap.release()
+            self.cap.release()
 
 
 
