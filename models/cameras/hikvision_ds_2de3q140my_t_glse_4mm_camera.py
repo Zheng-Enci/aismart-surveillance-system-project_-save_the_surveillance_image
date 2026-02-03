@@ -48,8 +48,6 @@ class HikvisionDS2DE3Q140MYTGLSE4mmNetworkCamera:
         self.location = location
         # RTSP视频流地址
         self.rtsp_url = rtsp_url
-        # 创建OpenCV视频捕获对象，连接到RTSP视频流
-        self.cap = cv2.VideoCapture(rtsp_url)
 
         # 日志文件路径
         self.log_file_path = log_file_path
@@ -102,6 +100,11 @@ class HikvisionDS2DE3Q140MYTGLSE4mmNetworkCamera:
 
         注意：此方法会无限循环运行，直到程序被终止
         """
+        # 创建OpenCV视频捕获对象，连接到RTSP视频流
+        self.cap = cv2.VideoCapture(self.rtsp_url)
+        print(self.location + ":" + self.rtsp_url + (" 连接失败" if not self.cap.isOpened() else " 连接成功"))
+
+
         # 外层循环：处理摄像头连接和重连
         while True:
             # 检查摄像头连接状态
