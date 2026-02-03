@@ -50,6 +50,7 @@ class HikvisionDS2DE3Q140MYTGLSE4mmNetworkCamera:
         self.rtsp_url = rtsp_url
         # 创建OpenCV视频捕获对象，连接到RTSP视频流
         self.cap = cv2.VideoCapture(rtsp_url)
+
         # 日志文件路径
         self.log_file_path = log_file_path
         # 图像保存的基础目录
@@ -57,11 +58,7 @@ class HikvisionDS2DE3Q140MYTGLSE4mmNetworkCamera:
         # 最小帧哈希差异阈值（用于判断画面是否发生变化）
         self.min_frame_hash_diff = min_frame_hash_diff
 
-        # 检查摄像头是否成功连接
-        if not self.cap.isOpened():
-            raise ValueError(f"Failed to open camera at {rtsp_url}")
-
-            # 上一帧的哈希值对象（用于与当前帧比较）
+        # 上一帧的哈希值对象（用于与当前帧比较）
         self.previous_frame_hash_object = ''
         # 上一帧保存的秒数（用于避免同一秒内重复保存）
         self.previous_frame_save_second = None
