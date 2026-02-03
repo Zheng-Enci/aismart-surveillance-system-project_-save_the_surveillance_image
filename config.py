@@ -23,11 +23,21 @@ class Config:
         # 2. 摄像头位置标识（用于区分不同的摄像头）
         # 3. 最小帧哈希差异阈值（用于判断画面是否发生变化，值越小越敏感）
         self.camera_url_and_location = [
-            # 大厅摄像头，RTSP地址为10.0.48.246，阈值为1（最敏感）
-            ["rtsp://admin:AIfang0705@10.0.48.246:554/Streaming/Channels/101", 'Hall', 1],
-            # 106室内摄像头，RTSP地址为10.0.48.249，阈值为2
-            ['rtsp://admin:AIfang0705@10.0.48.249:554/Streaming/Channels/101', 'Inside_106', 2],
-            # 104室外摄像头，RTSP地址为10.0.48.247，阈值为2
-            ['rtsp://admin:AIfang0705@10.0.48.247:554/Streaming/Channels/101', 'Outside_104', 2]
+            # ["rtsp://admin:AIfang0705@10.0.48.246:554/Streaming/Channels/101", 'Hall', 1],
+            # ['rtsp://admin:AIfang0705@10.0.48.249:554/Streaming/Channels/101', 'Inside_106', 2],
+            ['rtsp://admin:AIfang0705@10.0.48.247:554/Streaming/Channels/101', 'Outside_106', 2],
+            ["rtsp://admin:AIfang0705@10.0.48.248:554/Streaming/Channels/101", 'SmartCar', 1],
         ]
+
+        # 磁盘剩余最小空间 ( 50 GB )
+        self.min_disk_free_space = 50 * 1024 * 1024 * 1024
+
+        # 检查磁盘剩余空间时间间隔(一分钟)
+        self.check_disk_free_space_interval_seconds = 60
+
+        # 图像保存目录路径
+        self.image_save_directory_path = os.path.join(self.project_root_directory_path, 'static/images')
+
+        # 日志目录路径
+        self.log_directory_path = os.path.join(self.project_root_directory_path, 'logs')
 
